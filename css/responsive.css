@@ -386,6 +386,36 @@ svg {
     flex-shrink: 0;
   }
 
+  /* Адаптация тулбара каталога и карточек корзины на смартфонах */
+  .catalog-toolbar__controls,
+  .catalog-toolbar__search,
+  .catalog-toolbar__controls .order-form__select {
+    width: 100%;
+  }
+
+  .cart-item {
+    grid-template-columns: 64px 1fr;
+    gap: var(--space-md);
+    padding: var(--space-md);
+  }
+
+  .cart-item__thumb {
+    width: 64px;
+    height: 64px;
+  }
+
+  .cart-item__controls {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+
+  .cart-item__total {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+
   /* Подвал сайта */
   .site-footer__grid,
   .footer__grid {
