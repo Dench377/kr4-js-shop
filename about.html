@@ -29,7 +29,8 @@
           <li class="site-nav__item"><a href="index.html" class="site-nav__link">Главная</a></li>
           <li class="site-nav__item"><a href="catalog.html" class="site-nav__link">Каталог</a></li>
           <li class="site-nav__item"><a href="product.html" class="site-nav__link">Товар</a></li>
-          <li class="site-nav__item"><a href="order.html" class="site-nav__link">Оформление заявки</a></li>
+          <li class="site-nav__item"><a href="cart.html" class="site-nav__link">Корзина</a></li>
+          <li class="site-nav__item"><a href="order.html" class="site-nav__link">Заявка</a></li>
           <li class="site-nav__item"><a href="contacts.html" class="site-nav__link">Контакты</a></li>
           <li class="site-nav__item"><a href="about.html" class="site-nav__link site-nav__link--active" aria-current="page">О нас</a></li>
         </ul>
@@ -50,14 +51,20 @@
           </svg>
         </a>
 
-        <a href="order.html" class="site-header__action-btn" title="Корзина">
+        <button type="button" class="site-header__action-btn site-header__theme-btn" title="Переключить тему" aria-label="Переключить тёмную тему" aria-pressed="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <a href="cart.html" class="site-header__action-btn" title="Корзина">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="9" cy="21" r="1"></circle>
             <circle cx="20" cy="21" r="1"></circle>
             <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
           </svg>
-          <span class="visually-hidden">Корзина, товаров: </span>
-          <span class="site-header__cart-badge">3</span>
+          <span class="visually-hidden" data-cart-count-text>Корзина, товаров: 0 </span>
+          <span class="site-header__cart-badge">0</span>
         </a>
       </div>
     </div>
@@ -243,8 +250,9 @@
       <header class="modal__header">
         <h3 id="modal-title" class="modal__title">Быстрый заказ в 1 клик</h3>
         <p class="modal__subtitle">Оставьте ваши контакты, и мы перезвоним в течение 10 минут.</p>
+        <p id="modal-product-note" class="modal__product-note visually-hidden"></p>
       </header>
-      <form action="order.html" method="get" class="order-form" style="padding: 0; border: none; box-shadow: none;">
+      <form action="order.html" method="get" class="order-form" data-validate-form="quick" style="padding: 0; border: none; box-shadow: none;">
         <div class="order-form__field">
           <label for="modal-name" class="order-form__label">Ваше имя <span class="order-form__required">*</span></label>
           <input type="text" id="modal-name" name="name" class="order-form__input" placeholder="Иван Иванов" required minlength="2">
@@ -273,6 +281,11 @@
   <a href="#top" class="button-top" title="Наверх" aria-label="Вернуться в начало страницы">
     <svg viewBox="0 0 24 24"><path d="M12 4l-8 8h5v8h6v-8h5z"/></svg>
   </a>
-  <script src="js/main.js"></script>
+  <script defer src="js/data.js"></script>
+  <script defer src="js/cart.js"></script>
+  <script defer src="js/modal.js"></script>
+  <script defer src="js/catalog.js"></script>
+  <script defer src="js/validation.js"></script>
+  <script defer src="js/main.js"></script>
 </body>
 </html>

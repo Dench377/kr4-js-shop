@@ -29,7 +29,8 @@
           <li class="site-nav__item"><a href="index.html" class="site-nav__link">Главная</a></li>
           <li class="site-nav__item"><a href="catalog.html" class="site-nav__link site-nav__link--active" aria-current="page">Каталог</a></li>
           <li class="site-nav__item"><a href="product.html" class="site-nav__link">Товар</a></li>
-          <li class="site-nav__item"><a href="order.html" class="site-nav__link">Оформление заявки</a></li>
+          <li class="site-nav__item"><a href="cart.html" class="site-nav__link">Корзина</a></li>
+          <li class="site-nav__item"><a href="order.html" class="site-nav__link">Заявка</a></li>
           <li class="site-nav__item"><a href="contacts.html" class="site-nav__link">Контакты</a></li>
           <li class="site-nav__item"><a href="about.html" class="site-nav__link">О нас</a></li>
         </ul>
@@ -50,14 +51,20 @@
           </svg>
         </a>
 
-        <a href="order.html" class="site-header__action-btn" title="Корзина">
+        <button type="button" class="site-header__action-btn site-header__theme-btn" title="Переключить тему" aria-label="Переключить тёмную тему" aria-pressed="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <a href="cart.html" class="site-header__action-btn" title="Корзина">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="9" cy="21" r="1"></circle>
             <circle cx="20" cy="21" r="1"></circle>
             <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
           </svg>
-          <span class="visually-hidden">Корзина, товаров: </span>
-          <span class="site-header__cart-badge">3</span>
+          <span class="visually-hidden" data-cart-count-text>Корзина, товаров: 0 </span>
+          <span class="site-header__cart-badge">0</span>
         </a>
       </div>
     </div>
@@ -80,7 +87,7 @@
       <div class="catalog-layout">
         <aside class="catalog-sidebar" aria-label="Фильтры каталога">
           <h2 style="font-size: 1.1rem; margin-bottom: var(--space-md); padding-bottom: 8px; border-bottom: 1px solid var(--color-border);">Фильтры</h2>
-          <form action="catalog.html" method="get">
+          <form id="catalog-filter-form" action="catalog.html" method="get">
             <div style="margin-bottom: var(--space-lg);">
               <label class="order-form__label" style="margin-bottom: 8px; display: block;">Категория</label>
               <div style="display: flex; flex-direction: column; gap: 8px; font-size: 0.875rem;">
@@ -105,8 +112,8 @@
             <div style="margin-bottom: var(--space-lg);">
               <label class="order-form__label" style="margin-bottom: 8px; display: block;">Цена, ₽</label>
               <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-                <input type="number" class="order-form__input" placeholder="От 5 000" min="0" max="200000" style="padding: 8px 10px;">
-                <input type="number" class="order-form__input" placeholder="До 80 000" min="0" max="200000" style="padding: 8px 10px;">
+                <input type="number" id="filter-price-min" aria-label="Минимальная цена" class="order-form__input" placeholder="От 5 000" min="0" max="200000" style="padding: 8px 10px;">
+                <input type="number" id="filter-price-max" aria-label="Максимальная цена" class="order-form__input" placeholder="До 80 000" min="0" max="200000" style="padding: 8px 10px;">
               </div>
             </div>
 
@@ -114,10 +121,10 @@
               <label class="order-form__label" style="margin-bottom: 8px; display: block;">Особенности</label>
               <div style="display: flex; flex-direction: column; gap: 8px; font-size: 0.875rem;">
                 <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-                  <input type="checkbox" name="feat" value="anc" checked> Шумоподавление (ANC)
+                  <input type="checkbox" name="feat" value="anc"> Шумоподавление (ANC)
                 </label>
                 <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-                  <input type="checkbox" name="feat" value="hires" checked> Hi-Res Audio / LDAC
+                  <input type="checkbox" name="feat" value="hires"> Hi-Res Audio / LDAC
                 </label>
                 <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
                   <input type="checkbox" name="feat" value="waterproof"> Влагозащита IPX5+
@@ -146,299 +153,35 @@
 
         <section aria-label="Список товаров">
           <h2 class="visually-hidden">Товары каталога</h2>
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; background: var(--color-surface); padding: 14px 20px; border-radius: var(--radius-md); border: 1px solid var(--color-border); margin-bottom: var(--space-xl);">
-            <div style="font-size: 0.875rem; color: var(--color-text-muted);">
-              Найдено товаров: <strong style="color: var(--color-text);">8 моделей</strong>
+          <div class="catalog-toolbar">
+            <div class="catalog-toolbar__info">
+              Найдено: <strong id="catalog-count" style="color: var(--color-text);">10 мод.</strong>
             </div>
-            <div style="display: flex; align-items: center; gap: 10px;">
-              <label for="sort-select" style="font-size: 0.875rem; color: var(--color-text-muted);">Сортировать:</label>
-              <select id="sort-select" class="order-form__select" style="width: auto; padding: 6px 12px; margin-bottom: 0;">
+            <div class="catalog-toolbar__controls">
+              <input type="search" id="catalog-search" class="order-form__input catalog-toolbar__search" placeholder="Поиск по названию..." aria-label="Поиск товаров по названию">
+              <select id="category-select" class="order-form__select" aria-label="Фильтр по категории" style="width: auto; padding: 8px 12px; margin-bottom: 0;">
+                <option value="all">Все категории</option>
+                <option value="headphones">Беспроводные наушники</option>
+                <option value="tws">TWS-вкладыши</option>
+                <option value="vinyl">Виниловые проигрыватели</option>
+                <option value="speakers">Портативная акустика</option>
+                <option value="dac">Усилители и ЦАП</option>
+              </select>
+              <select id="sort-select" class="order-form__select" aria-label="Сортировка товаров" style="width: auto; padding: 8px 12px; margin-bottom: 0;">
                 <option value="popular">По популярности</option>
-                <option value="price-asc">По возрастанию цены</option>
-                <option value="price-desc">По убыванию цены</option>
+                <option value="price-asc">Цена: по возрастанию</option>
+                <option value="price-desc">Цена: по убыванию</option>
+                <option value="title-asc">По названию (А–Я)</option>
                 <option value="rating">По рейтингу</option>
               </select>
             </div>
           </div>
 
-          <div class="grid-catalog">
-            <article class="product-card">
-              <span class="badge badge--hit product-card__badge">Хит</span>
-              <a href="#order-modal" data-modal-open class="product-card__wishlist-btn" title="В избранное" aria-label="В избранное">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-              </a>
-              <div class="product-card__image-box">
-                <img src="images/product-headphones-black.svg" alt="Aura Pro Max" class="product-card__img">
-              </div>
-              <div class="product-card__body">
-                <span class="product-card__category">Беспроводные наушники</span>
-                <h3 class="product-card__title"><a href="product.html" class="product-card__title-link">Aura Pro Max Space Black</a></h3>
-                <p class="product-card__description">Флагманские наушники с гибридным ANC, кодеком LDAC и титановыми драйверами 40 мм.</p>
-                <div class="product-card__rating">
-                  <div class="product-card__stars">
-                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                  </div>
-                  <span class="product-card__rating-value">4.9</span>
-                  <span class="product-card__reviews-count">(128)</span>
-                </div>
-                <div class="product-card__price-row">
-                  <span class="product-card__price">34 990 ₽</span>
-                  <span class="product-card__price-old">39 990 ₽</span>
-                </div>
-                <footer class="product-card__footer">
-                  <a href="product.html" class="button button--primary product-card__button">Подробнее</a>
-                  <a href="order.html" class="button button--outline product-card__button">Купить</a>
-                </footer>
-              </div>
-            </article>
-
-            <article class="product-card">
-              <span class="badge badge--new product-card__badge">Новинка</span>
-              <a href="#order-modal" data-modal-open class="product-card__wishlist-btn" title="В избранное" aria-label="В избранное">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-              </a>
-              <div class="product-card__image-box">
-                <img src="images/product-headphones-silver.svg" alt="Aura Studio Silver" class="product-card__img">
-              </div>
-              <div class="product-card__body">
-                <span class="product-card__category">Беспроводные наушники</span>
-                <h3 class="product-card__title"><a href="product.html" class="product-card__title-link">Aura Studio Silver Edition</a></h3>
-                <p class="product-card__description">Авиационный алюминий, естественная звуковая сцена и амбушюры с эффектом памяти.</p>
-                <div class="product-card__rating">
-                  <div class="product-card__stars">
-                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                  </div>
-                  <span class="product-card__rating-value">4.8</span>
-                  <span class="product-card__reviews-count">(84)</span>
-                </div>
-                <div class="product-card__price-row">
-                  <span class="product-card__price">26 490 ₽</span>
-                  <span class="product-card__price-old">29 990 ₽</span>
-                </div>
-                <footer class="product-card__footer">
-                  <a href="product.html" class="button button--primary product-card__button">Подробнее</a>
-                  <a href="order.html" class="button button--outline product-card__button">Купить</a>
-                </footer>
-              </div>
-            </article>
-
-            <article class="product-card product-card--discount">
-              <span class="badge badge--discount product-card__badge">-20% Скидка</span>
-              <a href="#order-modal" data-modal-open class="product-card__wishlist-btn" title="В избранное" aria-label="В избранное">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-              </a>
-              <div class="product-card__image-box">
-                <img src="images/product-earbuds.svg" alt="Aura Pods Pro" class="product-card__img">
-              </div>
-              <div class="product-card__body">
-                <span class="product-card__category">TWS-наушники</span>
-                <h3 class="product-card__title"><a href="product.html" class="product-card__title-link">Aura Pods Pro Wireless</a></h3>
-                <p class="product-card__description">Компактные вкладыши с прозрачным режимом, защитой IPX5 и кейсом с зарядкой Qi.</p>
-                <div class="product-card__rating">
-                  <div class="product-card__stars">
-                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                  </div>
-                  <span class="product-card__rating-value">4.7</span>
-                  <span class="product-card__reviews-count">(215)</span>
-                </div>
-                <div class="product-card__price-row">
-                  <span class="product-card__price">15 990 ₽</span>
-                  <span class="product-card__price-old">19 990 ₽</span>
-                </div>
-                <footer class="product-card__footer">
-                  <a href="product.html" class="button button--primary product-card__button">Подробнее</a>
-                  <a href="order.html" class="button button--outline product-card__button">Купить</a>
-                </footer>
-              </div>
-            </article>
-
-            <article class="product-card">
-              <span class="badge badge--stock product-card__badge">В наличии</span>
-              <a href="#order-modal" data-modal-open class="product-card__wishlist-btn" title="В избранное" aria-label="В избранное">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-              </a>
-              <div class="product-card__image-box">
-                <img src="images/product-turntable.svg" alt="Aura Vinyl Deck" class="product-card__img">
-              </div>
-              <div class="product-card__body">
-                <span class="product-card__category">Виниловые проигрыватели</span>
-                <h3 class="product-card__title"><a href="product.html" class="product-card__title-link">Aura Hi-Fi Vinyl Deck Master</a></h3>
-                <p class="product-card__description">Проигрыватель винила с ременным приводом, картриджем Audio-Technica и фонокорректором.</p>
-                <div class="product-card__rating">
-                  <div class="product-card__stars">
-                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                  </div>
-                  <span class="product-card__rating-value">5.0</span>
-                  <span class="product-card__reviews-count">(42)</span>
-                </div>
-                <div class="product-card__price-row">
-                  <span class="product-card__price">48 900 ₽</span>
-                  <span class="product-card__price-old">54 000 ₽</span>
-                </div>
-                <footer class="product-card__footer">
-                  <a href="product.html" class="button button--primary product-card__button">Подробнее</a>
-                  <a href="order.html" class="button button--outline product-card__button">Купить</a>
-                </footer>
-              </div>
-            </article>
-
-            <article class="product-card">
-              <span class="badge badge--new product-card__badge">Новинка</span>
-              <a href="#order-modal" data-modal-open class="product-card__wishlist-btn" title="В избранное" aria-label="В избранное">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-              </a>
-              <div class="product-card__image-box">
-                <img src="images/product-speaker.svg" alt="Aura Boom 360" class="product-card__img">
-              </div>
-              <div class="product-card__body">
-                <span class="product-card__category">Портативная акустика</span>
-                <h3 class="product-card__title"><a href="product.html" class="product-card__title-link">Aura Boom 360 Spatial</a></h3>
-                <p class="product-card__description">Беспроводная колонка IPX7 с объемным круговым звуком 360° и басовым излучателем.</p>
-                <div class="product-card__rating">
-                  <div class="product-card__stars">
-                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                  </div>
-                  <span class="product-card__rating-value">4.9</span>
-                  <span class="product-card__reviews-count">(56)</span>
-                </div>
-                <div class="product-card__price-row">
-                  <span class="product-card__price">18 490 ₽</span>
-                  <span class="product-card__price-old">21 990 ₽</span>
-                </div>
-                <footer class="product-card__footer">
-                  <a href="product.html" class="button button--primary product-card__button">Подробнее</a>
-                  <a href="order.html" class="button button--outline product-card__button">Купить</a>
-                </footer>
-              </div>
-            </article>
-
-            <article class="product-card">
-              <span class="badge badge--stock product-card__badge">В наличии</span>
-              <a href="#order-modal" data-modal-open class="product-card__wishlist-btn" title="В избранное" aria-label="В избранное">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-              </a>
-              <div class="product-card__image-box">
-                <img src="images/product-dac.svg" alt="Aura Amp DAC" class="product-card__img">
-              </div>
-              <div class="product-card__body">
-                <span class="product-card__category">Усилители и ЦАП</span>
-                <h3 class="product-card__title"><a href="product.html" class="product-card__title-link">Aura Amp DAC Reference Pro</a></h3>
-                <p class="product-card__description">Стационарный усилитель с поддержкой DSD512 и балансным выходом 4.4 мм Pentaconn.</p>
-                <div class="product-card__rating">
-                  <div class="product-card__stars">
-                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                  </div>
-                  <span class="product-card__rating-value">5.0</span>
-                  <span class="product-card__reviews-count">(31)</span>
-                </div>
-                <div class="product-card__price-row">
-                  <span class="product-card__price">52 000 ₽</span>
-                </div>
-                <footer class="product-card__footer">
-                  <a href="product.html" class="button button--primary product-card__button">Подробнее</a>
-                  <a href="order.html" class="button button--outline product-card__button">Купить</a>
-                </footer>
-              </div>
-            </article>
-
-            <article class="product-card">
-              <span class="badge badge--stock product-card__badge">В наличии</span>
-              <a href="#order-modal" data-modal-open class="product-card__wishlist-btn" title="В избранное" aria-label="В избранное">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-              </a>
-              <div class="product-card__image-box">
-                <img src="images/product-mic.svg" alt="Aura Voice Studio" class="product-card__img">
-              </div>
-              <div class="product-card__body">
-                <span class="product-card__category">Микрофоны</span>
-                <h3 class="product-card__title"><a href="product.html" class="product-card__title-link">Aura Voice Studio USB/XLR</a></h3>
-                <p class="product-card__description">Конденсаторный студийный микрофон с кардиоидной диаграммой направленности.</p>
-                <div class="product-card__rating">
-                  <div class="product-card__stars">
-                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                  </div>
-                  <span class="product-card__rating-value">4.8</span>
-                  <span class="product-card__reviews-count">(67)</span>
-                </div>
-                <div class="product-card__price-row">
-                  <span class="product-card__price">21 990 ₽</span>
-                </div>
-                <footer class="product-card__footer">
-                  <a href="product.html" class="button button--primary product-card__button">Подробнее</a>
-                  <a href="order.html" class="button button--outline product-card__button">Купить</a>
-                </footer>
-              </div>
-            </article>
-
-            <article class="product-card">
-              <span class="badge badge--stock product-card__badge">В наличии</span>
-              <a href="#order-modal" data-modal-open class="product-card__wishlist-btn" title="В избранное" aria-label="В избранное">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-              </a>
-              <div class="product-card__image-box">
-                <img src="images/product-cables.svg" alt="Aura Gold Cable" class="product-card__img">
-              </div>
-              <div class="product-card__body">
-                <span class="product-card__category">Кабели и аксессуары</span>
-                <h3 class="product-card__title"><a href="product.html" class="product-card__title-link">Aura Gold Series Cable 4.4mm</a></h3>
-                <p class="product-card__description">Балансный кабель из меди 6N OCC с позолоченными разъемами 24K.</p>
-                <div class="product-card__rating">
-                  <div class="product-card__stars">
-                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                  </div>
-                  <span class="product-card__rating-value">4.9</span>
-                  <span class="product-card__reviews-count">(19)</span>
-                </div>
-                <div class="product-card__price-row">
-                  <span class="product-card__price">8 990 ₽</span>
-                </div>
-                <footer class="product-card__footer">
-                  <a href="product.html" class="button button--primary product-card__button">Подробнее</a>
-                  <a href="order.html" class="button button--outline product-card__button">Купить</a>
-                </footer>
-              </div>
-            </article>
-          </div>
+          <div id="catalog-grid" class="grid-catalog"></div>
+          <noscript><p>Для работы поиска и фильтров каталога включите JavaScript.</p></noscript>
 
           <nav aria-label="Пагинация">
-            <div class="pagination">
-              <a href="catalog.html" class="pagination__btn pagination__btn--active" aria-current="page">1</a>
-              <a href="catalog.html" class="pagination__btn">2</a>
-              <a href="catalog.html" class="pagination__btn">3</a>
-              <a href="catalog.html" class="pagination__btn" aria-label="Следующая страница">&rarr;</a>
-            </div>
+            <div id="catalog-pagination" class="pagination"></div>
           </nav>
         </section>
       </div>
@@ -519,8 +262,9 @@
       <header class="modal__header">
         <h3 id="modal-title" class="modal__title">Быстрый заказ в 1 клик</h3>
         <p class="modal__subtitle">Оставьте ваши контакты, и мы перезвоним в течение 10 минут.</p>
+        <p id="modal-product-note" class="modal__product-note visually-hidden"></p>
       </header>
-      <form action="order.html" method="get" class="order-form" style="padding: 0; border: none; box-shadow: none;">
+      <form action="order.html" method="get" class="order-form" data-validate-form="quick" style="padding: 0; border: none; box-shadow: none;">
         <div class="order-form__field">
           <label for="modal-name" class="order-form__label">Ваше имя <span class="order-form__required">*</span></label>
           <input type="text" id="modal-name" name="name" class="order-form__input" placeholder="Иван Иванов" required minlength="2">
@@ -549,6 +293,11 @@
   <a href="#top" class="button-top" title="Наверх" aria-label="Вернуться в начало страницы">
     <svg viewBox="0 0 24 24"><path d="M12 4l-8 8h5v8h6v-8h5z"/></svg>
   </a>
-  <script src="js/main.js"></script>
+  <script defer src="js/data.js"></script>
+  <script defer src="js/cart.js"></script>
+  <script defer src="js/modal.js"></script>
+  <script defer src="js/catalog.js"></script>
+  <script defer src="js/validation.js"></script>
+  <script defer src="js/main.js"></script>
 </body>
 </html>
